@@ -7,7 +7,8 @@ public class ContadorFloresUI : MonoBehaviour
     {
         // These levels already own a collectible counter; keep the Jose1 HUD in its own levels.
         if (FindFirstObjectByType<AbejaRA.BeeGardenGame>(FindObjectsInactive.Include) != null ||
-            FindFirstObjectByType<AbejaRA.FinalBeeTrial>(FindObjectsInactive.Include) != null) return;
+            FindFirstObjectByType<AbejaRA.FinalBeeTrial>(FindObjectsInactive.Include) != null ||
+            FindFirstObjectByType<TerrenoYUBeeController>(FindObjectsInactive.Include) != null) return;
         if (FindFirstObjectByType<ContadorFloresUI>() != null) return;
         // YULI/prinev dibujan su propio progreso en BeeGardenGame.
         if (FindFirstObjectByType<AbejaRA.BeeGardenGame>() != null) return;

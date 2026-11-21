@@ -41,7 +41,7 @@ namespace AbejaRA
         float fallElapsed, fallStartY, fallEndY;
         Vector3 fallStartPosition, fallEndPosition;
         const float FallDuration = 1.15f;
-        const int MaxWaterRespawns = 5;
+        const int MaxWaterRespawns = 3;
         Transform returnTarget;
 
         void Start()
@@ -113,7 +113,7 @@ namespace AbejaRA
             visual.localPosition = visualRest; visual.localRotation = visualRestRotation;
             cameraVelocity = Vector3.zero;
             respawnUntil = Time.time + 1;
-            Message("¡Corriente peligrosa! Vuelves al refugio. Caídas: " + Falls + "/6. Penalización: 12 segundos.", 5);
+            Message("¡Corriente peligrosa! Vuelves al refugio. Caídas: " + Falls + "/4. Penalización: 12 segundos.", 5);
         }
         void BeginFall()
         {
@@ -129,8 +129,8 @@ namespace AbejaRA
             fallEndPosition.z = Mathf.MoveTowards(fallStartPosition.z, StreamCenter(fallStartPosition.x, second), 2.5f);
             body.enabled = false;
             Message(Falls <= MaxWaterRespawns
-                ? "¡CAÍSTE AL AGUA! Reaparición " + Falls + "/5; puedes reaparecer cinco veces."
-                : "¡SEXTA CAÍDA! Ya no quedan vidas.", 2);
+                ? "¡CAÍSTE AL AGUA! Reaparición " + Falls + "/3; tienes tres vidas."
+                : "¡CUARTA CAÍDA! Ya no quedan vidas.", 2);
             Debug.Log("[Nivel Final] Caída al agua iniciada en " + transform.position);
         }
         void TickFall(float dt)
@@ -250,7 +250,7 @@ namespace AbejaRA
         void Refresh()
         {
             progress.text = "FLORES  " + Collected.ToString("00") + " / " + flowers.Length.ToString("00")
-                + "\nCAÍDAS  " + Falls.ToString("0") + " / 6";
+                + "\nCAÍDAS  " + Falls.ToString("0") + " / 4";
             int seconds = Mathf.CeilToInt(Remaining);
             clock.text = (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00");
             if (ReturningToPath) objective.text = "REGRESA AL SENDERO  ·  BALIZA AZUL  ·  " + Mathf.RoundToInt(Vector3.Distance(transform.position, returnTarget.position)) + " m";
@@ -261,7 +261,7 @@ namespace AbejaRA
         {
             Finished = true; resultPanel.SetActive(true);
             resultText.text = won ? "¡ÚLTIMO NIVEL COMPLETADO!\nTodas las flores están polinizadas.\nCaídas: " + Falls
-                : noLives ? "¡SIN VIDAS!\nLa abeja cayó al agua seis veces.\nPulsa Reintentar para comenzar de nuevo."
+                : noLives ? "¡SIN VIDAS!\nLa abeja cayó al agua cuatro veces.\nPulsa Reintentar para comenzar de nuevo."
                 : "SE ACABÓ EL TIEMPO\nLos refugios y las balizas te ayudarán a mejorar tu ruta.";
             resultPanel.GetComponentInChildren<Button>().GetComponentInChildren<Text>().text = "REINTENTAR";
         }

@@ -37828,6 +37828,7 @@ MonoBehaviour:
   climbSpeed: 5
   visual: {fileID: 1493782971}
   followCamera: {fileID: 961739752}
+  plant07CPrefab: {fileID: 2838429202571511316, guid: 2316c6cc25432804dba88710c6aa1a01, type: 3}
 --- !u!143 &1361869665
 CharacterController:
   m_ObjectHideFlags: 0

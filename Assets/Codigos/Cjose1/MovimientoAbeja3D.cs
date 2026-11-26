@@ -20,6 +20,10 @@ public class MovimientoAbeja3D : MonoBehaviour
     private Transform alaDerecha;
     private Quaternion rotacionBaseIzquierda;
     private Quaternion rotacionBaseDerecha;
+    private float giroSolicitado;
+    private float avanceSolicitado;
+    private bool subirSolicitado;
+    private bool bajarSolicitado;
     public bool SeMovio { get; private set; }
 
     void Awake()
@@ -103,6 +107,26 @@ public class MovimientoAbeja3D : MonoBehaviour
 
     void Update()
     {
+        // Lee el teclado en Update: el Input System puede actualizarse en modo
+        // dinámico, mientras que la física consume el último estado en FixedUpdate.
+        if (controlJugador)
+        {
+            Keyboard teclado = Keyboard.current;
+            giroSolicitado = 0f;
+            avanceSolicitado = 0f;
+            subirSolicitado = false;
+            bajarSolicitado = false;
+            if (teclado != null)
+            {
+                if (teclado.dKey.isPressed || teclado.rightArrowKey.isPressed) giroSolicitado += 1f;
+                if (teclado.aKey.isPressed || teclado.leftArrowKey.isPressed) giroSolicitado -= 1f;
+                if (teclado.wKey.isPressed || teclado.upArrowKey.isPressed) avanceSolicitado += 1f;
+                if (teclado.sKey.isPressed || teclado.downArrowKey.isPressed) avanceSolicitado -= 1f;
+                subirSolicitado = teclado.spaceKey.isPressed;
+                bajarSolicitado = teclado.leftShiftKey.isPressed || teclado.rightShiftKey.isPressed;
+            }
+        }
+
         float aleteo = Mathf.Sin(Time.time * frecuenciaAlas * Mathf.PI * 2f) * anguloAleteo;
         if (alaIzquierda != null) alaIzquierda.localRotation = rotacionBaseIzquierda * Quaternion.Euler(0f, 0f, aleteo);
         if (alaDerecha != null) alaDerecha.localRotation = rotacionBaseDerecha * Quaternion.Euler(0f, 0f, -aleteo);
@@ -112,26 +136,12 @@ public class MovimientoAbeja3D : MonoBehaviour
     {
         if (!controlJugador || rb == null) return;
 
-        // El proyecto está configurado para el Input System nuevo; Input.GetAxis
-        // pertenece al Input Manager anterior y puede lanzar una excepción aquí.
-        Keyboard teclado = Keyboard.current;
-        float giro = 0f;
-        float avance = 0f;
-        if (teclado != null)
-        {
-            if (teclado.dKey.isPressed || teclado.rightArrowKey.isPressed) giro += 1f;
-            if (teclado.aKey.isPressed || teclado.leftArrowKey.isPressed) giro -= 1f;
-            if (teclado.wKey.isPressed || teclado.upArrowKey.isPressed) avance += 1f;
-            if (teclado.sKey.isPressed || teclado.downArrowKey.isPressed) avance -= 1f;
-        }
-        bool subir = teclado != null && teclado.spaceKey.isPressed;
-        bool bajar = teclado != null && (teclado.leftShiftKey.isPressed || teclado.rightShiftKey.isPressed);
-        if (Mathf.Abs(avance) > 0.1f || subir || bajar) SeMovio = true;
-        Quaternion rotacionSiguiente = rb.rotation * Quaternion.Euler(0f, giro * velocidadGiro * Time.fixedDeltaTime, 0f);
+        if (Mathf.Abs(avanceSolicitado) > 0.1f || subirSolicitado || bajarSolicitado) SeMovio = true;
+        Quaternion rotacionSiguiente = rb.rotation * Quaternion.Euler(0f, giroSolicitado * velocidadGiro * Time.fixedDeltaTime, 0f);
         rb.MoveRotation(rotacionSiguiente);
-        Vector3 movimiento = rotacionSiguiente * Vector3.forward * avance * velocidad * Time.fixedDeltaTime;
-        if (subir) movimiento.y = velocidad * Time.fixedDeltaTime;
-        else if (bajar) movimiento.y = -velocidad * Time.fixedDeltaTime;
+        Vector3 movimiento = rotacionSiguiente * Vector3.forward * avanceSolicitado * velocidad * Time.fixedDeltaTime;
+        if (subirSolicitado) movimiento.y = velocidad * Time.fixedDeltaTime;
+        else if (bajarSolicitado) movimiento.y = -velocidad * Time.fixedDeltaTime;
         Vector3 siguientePosicion = rb.position + movimiento;
         if (terreno != null && terreno.terrainData != null) siguientePosicion = MantenerSobreTerreno(siguientePosicion);
         rb.MovePosition(siguientePosicion);

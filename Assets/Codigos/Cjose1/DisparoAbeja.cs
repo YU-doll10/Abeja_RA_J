@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class DisparoAbeja : MonoBehaviour
 {
@@ -12,6 +13,7 @@ public class DisparoAbeja : MonoBehaviour
     private CapsuleCollider colisionAbeja;
     private float siguienteDisparo;
     private static Material materialAzul;
+    private static AudioClip sonidoDisparoEmergencia;
     private AudioSource audioDisparo;
     private AudioClip sonidoDisparo;
     private const float volumenSonidoDisparo = 1.5f;
@@ -25,13 +27,11 @@ public class DisparoAbeja : MonoBehaviour
         if (sonidoDisparo != null && sonidoDisparo.loadState != AudioDataLoadState.Loaded)
             sonidoDisparo.LoadAudioData();
 
-        // Reproduce el efecto desde la cámara para evitar que la escala o distancia
-        // de la abeja reduzca el volumen en escenas con objetos muy grandes.
-        AudioListener oyente = FindFirstObjectByType<AudioListener>();
-        audioDisparo = oyente != null ? oyente.GetComponent<AudioSource>() : null;
-        if (audioDisparo == null) audioDisparo = GetComponent<AudioSource>();
-        if (audioDisparo == null)
-            audioDisparo = (oyente != null ? oyente.gameObject : gameObject).AddComponent<AudioSource>();
+        // La fuente 2D en la abeja no depende de que la cámara tenga AudioSource
+        // ni del tamaño o la distancia del modelo.
+        audioDisparo = GetComponent<AudioSource>();
+        if (audioDisparo == null) audioDisparo = gameObject.AddComponent<AudioSource>();
+        audioDisparo.enabled = true;
         audioDisparo.playOnAwake = false;
         audioDisparo.loop = false;
         audioDisparo.mute = false;
@@ -42,13 +42,16 @@ public class DisparoAbeja : MonoBehaviour
         audioDisparo.bypassEffects = true;
         audioDisparo.bypassListenerEffects = true;
         audioDisparo.bypassReverbZones = true;
+        audioDisparo.outputAudioMixerGroup = null;
         disparosRestantes = disparosMaximos;
     }
 
     void Update()
     {
         if (movimiento == null || !movimiento.enabled || (vidas != null && vidas.vidasActuales <= 0)) return;
-        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.F)) Disparar();
+        bool clic = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+        bool teclaDisparo = Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame;
+        if (clic || teclaDisparo) Disparar();
     }
 
     void Disparar()
@@ -62,11 +65,11 @@ public class DisparoAbeja : MonoBehaviour
             if (sonidoDisparo.loadState == AudioDataLoadState.Loaded)
                 audioDisparo.PlayOneShot(sonidoDisparo, volumenSonidoDisparo);
             else
-                Debug.LogWarning("El clip de sonido del disparo no se pudo cargar: " + sonidoDisparo.name, this);
+                audioDisparo.PlayOneShot(ObtenerSonidoDisparoEmergencia(), 1f);
         }
         else
         {
-            Debug.LogWarning("Asigna un clip en Sonido Disparo del componente Movimiento Abeja 3D.", this);
+            if (audioDisparo != null) audioDisparo.PlayOneShot(ObtenerSonidoDisparoEmergencia(), 1f);
         }
 
         colisionAbeja = GetComponent<CapsuleCollider>();
@@ -126,6 +129,27 @@ public class DisparoAbeja : MonoBehaviour
         if (materialAzul != null) estela.sharedMaterial = materialAzul;
 
         esfera.AddComponent<ProyectilAbeja>().Inicializar(objetivo, direccion, velocidadProyectil, 30f, radioProyectil);
+    }
+
+    private static AudioClip ObtenerSonidoDisparoEmergencia()
+    {
+        if (sonidoDisparoEmergencia != null) return sonidoDisparoEmergencia;
+        const int frecuenciaMuestreo = 22050;
+        const float duracion = 0.18f;
+        int muestras = Mathf.CeilToInt(frecuenciaMuestreo * duracion);
+        float[] datos = new float[muestras];
+        for (int i = 0; i < muestras; i++)
+        {
+            float t = i / (float)frecuenciaMuestreo;
+            float progreso = t / duracion;
+            float frecuencia = Mathf.Lerp(950f, 260f, progreso);
+            float envolvente = (1f - progreso) * (1f - progreso);
+            datos[i] = (Mathf.Sin(2f * Mathf.PI * frecuencia * t) * 0.7f +
+                        Mathf.Sin(2f * Mathf.PI * frecuencia * 2f * t) * 0.2f) * envolvente * 0.7f;
+        }
+        sonidoDisparoEmergencia = AudioClip.Create("Disparo Abeja - Respaldo", muestras, 1, frecuenciaMuestreo, false);
+        sonidoDisparoEmergencia.SetData(datos, 0);
+        return sonidoDisparoEmergencia;
     }
 
     VidasAbeja BuscarEnemigoMasCercano()

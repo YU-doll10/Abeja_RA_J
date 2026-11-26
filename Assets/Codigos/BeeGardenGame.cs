@@ -84,7 +84,7 @@ namespace AbejaRA
         void Update()
         {
             if(!placed || Time.deltaTime <= 0) return;
-            if(Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame) Restart();
+            if(Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && !global::GameOverUI.IsVisible) Restart();
             if(GameOver || Won) return;
             secondsLeft = Mathf.Max(0, secondsLeft - Time.deltaTime);
             if(secondsLeft <= 0)
@@ -92,6 +92,7 @@ namespace AbejaRA
                 lives--;
                 target = bee.localPosition;
                 if(lives > 0) ResetAttempt();
+                else global::GameOverUI.Mostrar("Se agotaron las vidas de la abeja.");
                 Refresh();
                 return;
             }
@@ -141,6 +142,7 @@ namespace AbejaRA
                 flowers[i].gameObject.SetActive(false);
                 Refresh();
             }
+            if(Won) global::ProgresoNiveles.CompletarNivelActual();
             Refresh();
         }
         public bool OverUI(Vector2 point)

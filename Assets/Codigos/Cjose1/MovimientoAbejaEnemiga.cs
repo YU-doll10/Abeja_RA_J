@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(MovimientoAbeja3D))]
@@ -19,7 +20,14 @@ public class MovimientoAbejaEnemiga : MonoBehaviour
     private Terrain terreno;
     private bool persecucionIniciada;
     private bool yaGeneroReemplazos;
+    private static int escenaJose1ConReemplazo = -1;
     private static Texture2D texturaEnemigaRoja;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ReiniciarLimiteDeReemplazo()
+    {
+        escenaJose1ConReemplazo = -1;
+    }
 
     void Awake()
     {
@@ -119,8 +127,15 @@ public class MovimientoAbejaEnemiga : MonoBehaviour
 
     public void GenerarReemplazosAlMorir()
     {
-        if (yaGeneroReemplazos || cantidadAlMorir <= 0) return;
+        if (yaGeneroReemplazos) return;
+        Scene escena = SceneManager.GetActiveScene();
+        bool limitarJose1 = escena.name == "jose1";
+        if (limitarJose1 && escenaJose1ConReemplazo == escena.handle) return;
+        int cantidad = limitarJose1 ? Mathf.Min(1, cantidadAlMorir) : cantidadAlMorir;
+        if (cantidad <= 0) return;
+
         yaGeneroReemplazos = true;
+        if (limitarJose1) escenaJose1ConReemplazo = escena.handle;
 
         Vector3 haciaJugador = objetivo != null ? objetivo.position - transform.position : transform.forward;
         haciaJugador.y = 0f;
@@ -132,7 +147,7 @@ public class MovimientoAbejaEnemiga : MonoBehaviour
         float radio = colision != null ? Mathf.Max(colision.bounds.extents.x, colision.bounds.extents.z) : 0f;
         float separacion = Mathf.Max(separacionAlNacer, Mathf.Clamp(radio * 1.5f, 0f, 6f));
 
-        for (int i = 0; i < cantidadAlMorir; i++)
+        for (int i = 0; i < cantidad; i++)
         {
             float lado = i % 2 == 0 ? -1f : 1f;
             Vector3 posicion = transform.position + lateral * lado * separacion + haciaJugador * (separacion * 0.35f);

@@ -68,7 +68,7 @@ public class TerrenoYUBeeController : MonoBehaviour
         if (gameEnded)
         {
 #if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame) RestartGame();
+            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && !GameOverUI.IsVisible) RestartGame();
 #elif ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.R)) RestartGame();
 #endif
@@ -359,6 +359,8 @@ public class TerrenoYUBeeController : MonoBehaviour
     {
         gameEnded = true;
         won = completed;
+        if (completed) ProgresoNiveles.CompletarNivelActual();
+        else GameOverUI.Mostrar(message);
         gameEndMessage = message;
         RefreshHUD();
     }

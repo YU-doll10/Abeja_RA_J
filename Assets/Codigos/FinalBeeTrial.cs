@@ -152,7 +152,7 @@ namespace AbejaRA
             if (Keyboard.current != null)
             {
                 if (Keyboard.current.escapeKey.wasPressedThisFrame) TogglePause();
-                if (Keyboard.current.rKey.wasPressedThisFrame) RestartTrial();
+                if (Keyboard.current.rKey.wasPressedThisFrame && !global::GameOverUI.IsVisible) RestartTrial();
             }
             if (paused || Finished) return;
             Remaining = Mathf.Max(0, Remaining - Time.deltaTime);
@@ -259,7 +259,9 @@ namespace AbejaRA
         }
         void End(bool won, bool noLives = false)
         {
-            Finished = true; resultPanel.SetActive(true);
+            Finished = true; resultPanel.SetActive(won);
+            if (won) global::ProgresoNiveles.CompletarNivelActual();
+            else global::GameOverUI.Mostrar(noLives ? "La abeja se quedó sin vidas." : "Se terminó el tiempo.");
             resultText.text = won ? "¡ÚLTIMO NIVEL COMPLETADO!\nTodas las flores están polinizadas.\nCaídas: " + Falls
                 : noLives ? "¡SIN VIDAS!\nLa abeja cayó al agua cuatro veces.\nPulsa Reintentar para comenzar de nuevo."
                 : "SE ACABÓ EL TIEMPO\nLos refugios y las balizas te ayudarán a mejorar tu ruta.";

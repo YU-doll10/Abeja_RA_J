@@ -12,6 +12,7 @@ public class FlorRecolectable : MonoBehaviour
         if (abeja == null || !abeja.controlJugador) return;
 
         recogida = true;
+        ProgresoFloresNivel.RegistrarFlorRecogida();
         ReproducirSonidoRecoleccion();
         Destroy(gameObject);
     }

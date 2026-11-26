@@ -18,6 +18,10 @@ public class ContadorFloresUI : MonoBehaviour
 
     private void OnGUI()
     {
+        // In jose1 and tercerniv the player HUD owns this counter so it stays up
+        // even while enemy objects are destroyed or replaced.
+        if (ProgresoFloresNivel.EsNivelContado) return;
+
         FlorRecolectable[] flores = FindObjectsByType<FlorRecolectable>(FindObjectsSortMode.None);
         int restantes = 0;
         foreach (FlorRecolectable flor in flores)

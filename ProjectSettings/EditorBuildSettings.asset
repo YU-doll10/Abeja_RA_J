@@ -6,17 +6,23 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/YULI Scene.unity
-    guid: 675b4caae79db4e4b9b4df0639e7aa8a
+    path: Assets/Scenes/MenuPrincipal.unity
+    guid: e1425ca0a32a4a4fbd8d11a83db34801
+  - enabled: 1
+    path: Assets/Scenes/TerrenoYU.unity
+    guid: 53ef255f4ff01c74c898dccedfc6a387
+  - enabled: 1
+    path: Assets/Scenes/jose1.unity
+    guid: a553e7eb49825cf46982880ffd72eca7
+  - enabled: 1
+    path: Assets/Scenes/Terreno YU + dificil.unity
+    guid: 2ae4dda9b9f57ba46bb029aee765d2f8
   - enabled: 1
     path: Assets/Scenes/tercerniv.unity
     guid: a5bc2a751f2c6c34badcda119b21394f
   - enabled: 1
-    path: Assets/Scenes/prinev.unity
-    guid: a91d4f7b2c8a4d0e9f5c7b3a1d6e2048
-  - enabled: 1
-    path: Assets/Scenes/TerrenoYU.unity
-    guid: 53ef255f4ff01c74c898dccedfc6a387
+    path: Assets/Scenes/YULI Scene.unity
+    guid: 675b4caae79db4e4b9b4df0639e7aa8a
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 7ffbd848fb5dcff4294daf69d22c370b, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

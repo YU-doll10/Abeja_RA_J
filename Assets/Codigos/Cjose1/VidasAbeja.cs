@@ -41,6 +41,7 @@ public class VidasAbeja : MonoBehaviour
             }
             MovimientoAbeja3D jugador = GetComponent<MovimientoAbeja3D>();
             if (jugador != null) jugador.enabled = false;
+            if (esJugador) GameOverUI.Mostrar("La abeja se quedó sin vidas.");
         }
     }
 
@@ -55,6 +56,8 @@ public class VidasAbeja : MonoBehaviour
             padding = new RectOffset(12, 8, 4, 4)
         };
         GUI.Box(new Rect(12, 12, 250, 36), "Abeja: " + vidasActuales + " / " + vidasMaximas + " vidas", estilo);
+        if (ProgresoFloresNivel.EsNivelContado)
+            GUI.Box(new Rect(12, 96, 250, 36), "Flores por recoger: " + ProgresoFloresNivel.FloresPendientes, estilo);
 
         VidasAbeja[] abejas = FindObjectsByType<VidasAbeja>(FindObjectsSortMode.None);
         foreach (VidasAbeja abeja in abejas)
